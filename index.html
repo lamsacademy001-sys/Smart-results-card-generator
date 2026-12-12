@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Result Card Generator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: #123b66;
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin-bottom: 0;
+      color: #dbeafe;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #123b66;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #1765a5;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 18px;
+    }
+
+    button:hover {
+      background: #104b7d;
+    }
+
+    .secondary {
+      background: #64748b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .note {
+      color: #64748b;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Smart Result Card Generator</h1>
+    <p>A professional result management system for schools and teachers</p>
+  </header>
+
+  <main class="container">
+
+    <section class="card" id="welcome">
+      <h2>Welcome!</h2>
+      <p>Create, manage and generate professional student result cards.</p>
+      <p>Keep your school's academic records organized in one place.</p>
+      <button onclick="showLogin()">Get Started</button>
+    </section>
+
+    <section class="card hidden" id="login">
+      <h2>Login to Your Account</h2>
+
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="Enter your email">
+
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password">
+
+      <button onclick="loginMessage()">Login</button>
+      <button class="secondary" onclick="showSignup()">Create New Account</button>
+      <p class="note">Account authentication will be connected in a later step.</p>
+    </section>
+
+    <section class="card hidden" id="signup">
+      <h2>Create Your Account</h2>
+
+      <label>School or Academy Name</label>
+      <input type="text" id="school" placeholder="Enter school name">
+
+      <label>Email Address</label>
+      <input type="email" id="newEmail" placeholder="Enter email">
+
+      <label>Create Password</label>
+      <input type="password" id="newPassword" placeholder="Create password">
