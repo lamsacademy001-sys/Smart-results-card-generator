@@ -138,3 +138,39 @@
 
       <label>Create Password</label>
       <input type="password" id="newPassword" placeholder="Create password">
+
+      <button onclick="signupMessage()">Create Account</button>
+      <button class="secondary" onclick="showLogin()">Back to Login</button>
+      <p class="note">Secure account registration will be connected in a later step.</p>
+    </section>
+
+  </main>
+
+  <script>
+    function hideAll() {
+      document.getElementById("welcome").classList.add("hidden");
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("signup").classList.add("hidden");
+    }
+
+    function showLogin() {
+      hideAll();
+      document.getElementById("login").classList.remove("hidden");
+    }
+
+    function showSignup() {
+      hideAll();
+      document.getElementById("signup").classList.remove("hidden");
+    }
+
+    function signupMessage() {
+      alert("Account registration will be connected in the next development step.");
+    }
+
+    function loginMessage() {
+      alert("Login authentication will be connected in the next development step.");
+    }
+  </script>
+
+</body>
+</html>
