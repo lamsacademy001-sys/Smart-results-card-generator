@@ -124,7 +124,6 @@
 
       <button onclick="loginMessage()">Login</button>
       <button class="secondary" onclick="showSignup()">Create New Account</button>
-      <p class="note">Account authentication will be connected in a later step.</p>
     </section>
 
     <section class="card hidden" id="signup">
@@ -141,12 +140,24 @@
 
       <button onclick="signupMessage()">Create Account</button>
       <button class="secondary" onclick="showLogin()">Back to Login</button>
-      <p class="note">Secure account registration will be connected in a later step.</p>
     </section>
 
   </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
+
+    // SUPABASE CONFIGURATION
+    const SUPABASE_URL = "https://pmesgaemezlaajrywryn.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_6dd2a6qUECd2bUJP8LJ74w_Adi-UJ_8";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // SCREEN NAVIGATION
     function hideAll() {
       document.getElementById("welcome").classList.add("hidden");
       document.getElementById("login").classList.add("hidden");
@@ -163,67 +174,76 @@
       document.getElementById("signup").classList.remove("hidden");
     }
 
+    // ACCOUNT REGISTRATION
     async function signupMessage() {
-  const schoolName = document.getElementById("school").value.trim();
-  const email = document.getElementById("newEmail").value.trim();
-  const password = document.getElementById("newPassword").value;
 
-  if (!schoolName || !email || !password) {
-    alert("Please fill in all fields.");
-    return;
-  }
+      const schoolName = document.getElementById("school").value.trim();
+      const email = document.getElementById("newEmail").value.trim();
+      const password = document.getElementById("newPassword").value;
 
-  if (password.length < 6) {
-    alert("Password must contain at least 6 characters.");
-    return;
-  }
+      if (!schoolName || !email || !password) {
+        alert("Please fill in all fields.");
+        return;
+      }
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      data: {
-        school_name: schoolName
+      if (password.length < 6) {
+        alert("Password must contain at least 6 characters.");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              school_name: schoolName
+            }
+          }
+        });
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        alert("Registration submitted! Check your email to confirm your account.");
+
+      } catch (error) {
+        alert("Something went wrong: " + error.message);
       }
     }
-  });
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+    // ACCOUNT LOGIN
+    async function loginMessage() {
 
-  alert("Registration submitted! Check your email to confirm your account.");
-}
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-async function loginMessage() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+      if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+      }
 
-  if (!email || !password) {
-    alert("Please enter your email and password.");
-    return;
-  }
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
+        if (error) {
+          alert(error.message);
+          return;
+        }
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+        alert("Login successful!");
 
-  alert("Login successful!");
-}
+      } catch (error) {
+        alert("Something went wrong: " + error.message);
+      }
+    }
+
   </script>
-const SUPABASE_URL = "https://pmesgaemezlaajrywryn.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_6dd2a6qUECd2bUJP8LJ74w_Adi-UJ_8";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
 </body>
 </html>
