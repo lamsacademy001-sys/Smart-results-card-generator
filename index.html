@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Smart Result Card Generator</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * {
@@ -13,74 +15,58 @@
 
     body {
       margin: 0;
+      padding: 20px;
       font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #1e293b;
-    }
-
-    header {
-      background: #123b66;
-      color: white;
-      padding: 25px 15px;
-      text-align: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 25px;
-    }
-
-    header p {
-      margin-bottom: 0;
-      color: #dbeafe;
+      background: #eef3f8;
+      color: #222;
     }
 
     .container {
       max-width: 850px;
       margin: 35px auto;
-      padding: 20px;
     }
 
     .card {
       background: white;
-      padding: 25px;
+      padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
       margin-bottom: 20px;
     }
 
-    h2 {
+    h1, h2 {
       color: #123b66;
+      text-align: center;
     }
 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
+    p {
+      line-height: 1.6;
+      text-align: center;
     }
 
     input {
       width: 100%;
-      padding: 12px;
-      margin-top: 7px;
-      border: 1px solid #cbd5e1;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #ccc;
       border-radius: 6px;
       font-size: 15px;
     }
 
     button {
-      background: #1765a5;
-      color: white;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
       border: none;
-      padding: 12px 20px;
       border-radius: 6px;
+      background: #123b66;
+      color: white;
+      font-size: 16px;
       cursor: pointer;
-      font-size: 15px;
-      margin-top: 18px;
     }
 
     button:hover {
-      background: #104b7d;
+      background: #1c568e;
     }
 
     .secondary {
@@ -91,308 +77,402 @@
       display: none;
     }
 
-    .note {
-      color: #64748b;
-      font-size: 14px;
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard-button {
+      margin-top: 15px;
+    }
+
+    .logout {
+      background: #b42318;
+    }
+
+    .logout:hover {
+      background: #8f1d14;
     }
   </style>
 </head>
 
 <body>
 
-  <header>
+<div class="container">
+
+  <!-- WELCOME SCREEN -->
+  <section class="card" id="welcomeScreen">
+
     <h1>Smart Result Card Generator</h1>
-    <p>A professional result management system for schools and teachers</p>
-  </header>
 
-  <main class="container">
+    <p>
+      A professional result card management system
+      for schools, teachers and academies.
+    </p>
 
-    <!-- WELCOME SCREEN -->
-    <section class="card" id="welcome">
+    <button onclick="showLogin()">Get Started</button>
 
-      <h2>Welcome!</h2>
+  </section>
 
-      <p>Create, manage and generate professional student result cards.</p>
 
-      <p>Keep your school's academic records organized in one place.</p>
+  <!-- LOGIN SCREEN -->
+  <section class="card hidden" id="loginScreen">
 
-      <button onclick="showLogin()">Get Started</button>
+    <h2>School Login</h2>
 
-    </section>
+    <p>Log in to access your school dashboard.</p>
 
-    <!-- LOGIN SCREEN -->
-    <section class="card hidden" id="login">
+    <input
+      type="email"
+      id="loginEmail"
+      placeholder="Email Address"
+    >
 
-      <h2>Login to Your Account</h2>
+    <input
+      type="password"
+      id="loginPassword"
+      placeholder="Password"
+    >
 
-      <label>Email Address</label>
-      <input type="email" id="email" placeholder="Enter your email">
+    <button onclick="loginMessage()">Login</button>
 
-      <label>Password</label>
-      <input type="password" id="password" placeholder="Enter your password">
+    <button class="secondary" onclick="showSignup()">
+      Create New Account
+    </button>
 
-      <button onclick="loginMessage()">Login</button>
+    <button class="secondary" onclick="showWelcome()">
+      Back
+    </button>
 
-      <button class="secondary" onclick="showSignup()">
-        Create New Account
-      </button>
+    <div class="message" id="loginStatus"></div>
 
-    </section>
+  </section>
 
-    <!-- SIGNUP SCREEN -->
-    <section class="card hidden" id="signup">
 
-      <h2>Create Your Account</h2>
+  <!-- SIGNUP SCREEN -->
+  <section class="card hidden" id="signupScreen">
 
-      <label>School or Academy Name</label>
-      <input type="text" id="school" placeholder="Enter school name">
+    <h2>Create School Account</h2>
 
-      <label>Email Address</label>
-      <input type="email" id="newEmail" placeholder="Enter email">
+    <p>Register your school or academy.</p>
 
-      <label>Create Password</label>
-      <input type="password" id="newPassword" placeholder="Create password">
+    <input
+      type="text"
+      id="schoolName"
+      placeholder="School / Academy Name"
+    >
 
-      <button onclick="signupMessage()">Create Account</button>
+    <input
+      type="email"
+      id="signupEmail"
+      placeholder="Email Address"
+    >
 
-      <button class="secondary" onclick="showLogin()">
-        Back to Login
-      </button>
+    <input
+      type="password"
+      id="signupPassword"
+      placeholder="Create Password"
+    >
 
-    </section>
+    <button onclick="signupMessage()">Create Account</button>
 
-    <!-- SCHOOL DASHBOARD -->
-    <section class="card hidden" id="dashboard">
+    <button class="secondary" onclick="showLogin()">
+      Already Have an Account? Login
+    </button>
 
-      <h2>School Dashboard</h2>
+    <div class="message" id="signupStatus"></div>
 
-      <p id="welcomeMessage">
-        Welcome to Smart Result Card Generator!
-      </p>
+  </section>
 
-      <h3>Manage Your School</h3>
 
-      <button>Create Result Cards</button>
+  <!-- SCHOOL DASHBOARD -->
+  <section class="card hidden" id="dashboard">
 
-      <button>Manage Students</button>
+    <h2>School Dashboard</h2>
 
-      <button>Manage Templates</button>
+    <p id="welcomeMessage">
+      Welcome to Smart Result Card Generator!
+    </p>
 
-      <br>
+    <button class="dashboard-button" onclick="comingSoon()">
+      Create Result Cards
+    </button>
 
-      <button class="secondary" onclick="logoutUser()">
-        Logout
-      </button>
+    <button class="dashboard-button" onclick="comingSoon()">
+      Manage Students
+    </button>
 
-    </section>
+    <button class="dashboard-button" onclick="comingSoon()">
+      Manage Templates
+    </button>
 
-  </main>
+    <button class="logout" onclick="logoutUser()">
+      Logout
+    </button>
 
-  <!-- SUPABASE LIBRARY -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <div class="message" id="dashboardStatus"></div>
 
-  <script>
+  </section>
 
-    // SUPABASE CONFIGURATION
+</div>
 
-    const SUPABASE_URL = "https://pmesgaemezlaajrywryn.supabase.co";
 
-    const SUPABASE_KEY = "sb_publishable_6dd2a6qUECd2bUJP8LJ74w_Adi-UJ_8";
+<script>
 
-    if (!window.supabase) {
-      alert("Supabase library failed to load. Please refresh the page.");
-      throw new Error("Supabase library unavailable.");
+  // --------------------------------
+  // SUPABASE CONFIGURATION
+  // --------------------------------
+
+  const SUPABASE_URL = "https://pmesgaemezlaajrywryn.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_6dd2a6qUECd2bUJP8LJ74w_Adi-UJ_8";
+
+
+  // Connect to Supabase
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+
+  // --------------------------------
+  // SCREEN NAVIGATION
+  // --------------------------------
+
+  function hideAll() {
+
+    document.getElementById("welcomeScreen").classList.add("hidden");
+
+    document.getElementById("loginScreen").classList.add("hidden");
+
+    document.getElementById("signupScreen").classList.add("hidden");
+
+    document.getElementById("dashboard").classList.add("hidden");
+
+  }
+
+
+  function showWelcome() {
+
+    hideAll();
+
+    document.getElementById("welcomeScreen").classList.remove("hidden");
+
+  }
+
+
+  function showLogin() {
+
+    hideAll();
+
+    document.getElementById("loginScreen").classList.remove("hidden");
+
+  }
+
+
+  function showSignup() {
+
+    hideAll();
+
+    document.getElementById("signupScreen").classList.remove("hidden");
+
+  }
+
+
+  // --------------------------------
+  // ACCOUNT REGISTRATION
+  // --------------------------------
+
+  async function signupMessage() {
+
+    const school = document.getElementById("schoolName").value.trim();
+
+    const email = document.getElementById("signupEmail").value.trim();
+
+    const password = document.getElementById("signupPassword").value;
+
+    const status = document.getElementById("signupStatus");
+
+    status.textContent = "";
+
+    if (!school || !email || !password) {
+
+      status.textContent = "Please complete all fields.";
+
+      return;
+
     }
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    if (password.length < 6) {
+
+      status.textContent = "Password must contain at least 6 characters.";
+
+      return;
+
+    }
+
+    status.textContent = "Creating your account...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+
+      email: email,
+
+      password: password,
+
+      options: {
+
+        data: {
+
+          school_name: school
+
+        }
+
+      }
+
+    });
 
 
-    // SCREEN NAVIGATION
+    if (error) {
 
-    function hideAll() {
+      status.textContent = error.message;
 
-      document.getElementById("welcome").classList.add("hidden");
-
-      document.getElementById("login").classList.add("hidden");
-
-      document.getElementById("signup").classList.add("hidden");
-
-      document.getElementById("dashboard").classList.add("hidden");
+      return;
 
     }
 
 
-    function showLogin() {
+    if (data.session) {
+
+      status.textContent = "Account created successfully!";
 
       hideAll();
 
-      document.getElementById("login").classList.remove("hidden");
+      showDashboard(data.user);
+
+    } else {
+
+      status.textContent =
+        "Account created. Please check your email and confirm your registration before logging in.";
+
+    }
+
+  }
+
+
+  // --------------------------------
+  // ACCOUNT LOGIN
+  // --------------------------------
+
+  async function loginMessage() {
+
+    const email = document.getElementById("loginEmail").value.trim();
+
+    const password = document.getElementById("loginPassword").value;
+
+    const status = document.getElementById("loginStatus");
+
+    status.textContent = "";
+
+    if (!email || !password) {
+
+      status.textContent = "Please enter your email and password.";
+
+      return;
+
+    }
+
+    status.textContent = "Logging in...";
+
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+
+      email: email,
+
+      password: password
+
+    });
+
+
+    if (error) {
+
+      status.textContent = error.message;
+
+      return;
 
     }
 
 
-    function showSignup() {
+    hideAll();
 
-      hideAll();
+    showDashboard(data.user);
 
-      document.getElementById("signup").classList.remove("hidden");
-
-    }
+  }
 
 
-    // ACCOUNT REGISTRATION
+  // --------------------------------
+  // DISPLAY SCHOOL NAME
+  // --------------------------------
 
-    async function signupMessage() {
+  function showDashboard(user) {
 
-      const schoolName = document.getElementById("school").value.trim();
+    hideAll();
 
-      const email = document.getElementById("newEmail").value.trim();
+    const schoolName =
+      user?.user_metadata?.school_name || "Your School";
 
-      const password = document.getElementById("newPassword").value;
+    document.getElementById("welcomeMessage").textContent =
+      "Welcome to " + schoolName + "!";
 
-      if (!schoolName || !email || !password) {
+    document.getElementById("dashboard").classList.remove("hidden");
 
-        alert("Please fill in all fields.");
+  }
 
-        return;
 
-      }
+  // --------------------------------
+  // LOGOUT
+  // --------------------------------
 
-      if (password.length < 6) {
+  async function logoutUser() {
 
-        alert("Password must contain at least 6 characters.");
+    const status = document.getElementById("dashboardStatus");
 
-        return;
+    status.textContent = "Logging out...";
 
-      }
+    const { error } = await supabaseClient.auth.signOut();
 
-      try {
+    if (error) {
 
-        const { data, error } = await supabaseClient.auth.signUp({
+      status.textContent = error.message;
 
-          email: email,
-
-          password: password,
-
-          options: {
-
-            data: {
-              school_name: schoolName
-            }
-
-          }
-
-        });
-
-        if (error) {
-
-          alert(error.message);
-
-          return;
-
-        }
-
-        alert("Registration submitted! Check your email to confirm your account.");
-
-      }
-
-      catch (error) {
-
-        alert("Registration error: " + error.message);
-
-      }
+      return;
 
     }
 
+    status.textContent = "";
 
-    // ACCOUNT LOGIN
+    document.getElementById("loginEmail").value = "";
 
-    async function loginMessage() {
+    document.getElementById("loginPassword").value = "";
 
-      const email = document.getElementById("email").value.trim();
+    showLogin();
 
-      const password = document.getElementById("password").value;
-
-      if (!email || !password) {
-
-        alert("Please enter your email and password.");
-
-        return;
-
-      }
-
-      try {
-
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-
-          email: email,
-
-          password: password
-
-        });
-
-        if (error) {
-
-          alert(error.message);
-
-          return;
-
-        }
-
-        hideAll();
-
-        document.getElementById("dashboard").classList.remove("hidden");
-
-        document.getElementById("welcomeMessage").textContent =
-          "Welcome! You are successfully logged in.";
-
-      }
-
-      catch (error) {
-
-        alert("Login error: " + error.message);
-
-      }
-
-    }
+  }
 
 
-    // LOGOUT FUNCTION
+  // --------------------------------
+  // TEMPORARY DASHBOARD BUTTONS
+  // --------------------------------
 
-    async function logoutUser() {
+  function comingSoon() {
 
-      try {
+    alert("This feature will be developed in the next step.");
 
-        const { error } = await supabaseClient.auth.signOut();
+  }
 
-        if (error) {
-
-          alert(error.message);
-
-          return;
-
-        }
-
-        hideAll();
-
-        document.getElementById("login").classList.remove("hidden");
-
-        alert("You have successfully logged out.");
-
-      }
-
-      catch (error) {
-
-        alert("Logout error: " + error.message);
-
-      }
-
-    }
-
-  </script>
+</script>
 
 </body>
 </html>
