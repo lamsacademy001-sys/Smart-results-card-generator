@@ -84,10 +84,6 @@
       overflow-wrap: anywhere;
     }
 
-    .dashboard-button {
-      margin-top: 15px;
-    }
-
     .logout {
       background: #b42318;
     }
@@ -124,17 +120,11 @@
 
     <p>Log in to access your school dashboard.</p>
 
-    <input
-      type="email"
-      id="loginEmail"
-      placeholder="Email Address"
-    >
+    <input type="email" id="loginEmail"
+      placeholder="Email Address">
 
-    <input
-      type="password"
-      id="loginPassword"
-      placeholder="Password"
-    >
+    <input type="password" id="loginPassword"
+      placeholder="Password">
 
     <button onclick="loginMessage()">Login</button>
 
@@ -158,23 +148,14 @@
 
     <p>Register your school or academy.</p>
 
-    <input
-      type="text"
-      id="schoolName"
-      placeholder="School / Academy Name"
-    >
+    <input type="text" id="schoolName"
+      placeholder="School / Academy Name">
 
-    <input
-      type="email"
-      id="signupEmail"
-      placeholder="Email Address"
-    >
+    <input type="email" id="signupEmail"
+      placeholder="Email Address">
 
-    <input
-      type="password"
-      id="signupPassword"
-      placeholder="Create Password"
-    >
+    <input type="password" id="signupPassword"
+      placeholder="Create Password">
 
     <button onclick="signupMessage()">Create Account</button>
 
@@ -192,19 +173,17 @@
 
     <h2>School Dashboard</h2>
 
-    <p id="welcomeMessage">
-      Welcome to Smart Result Card Generator!
-    </p>
+    <p id="welcomeMessage"></p>
 
-    <button class="dashboard-button" onclick="comingSoon()">
+    <button onclick="comingSoon()">
       Create Result Cards
     </button>
 
-    <button class="dashboard-button" onclick="comingSoon()">
+    <button onclick="comingSoon()">
       Manage Students
     </button>
 
-    <button class="dashboard-button" onclick="comingSoon()">
+    <button onclick="comingSoon()">
       Manage Templates
     </button>
 
@@ -229,8 +208,6 @@
 
   const SUPABASE_KEY = "sb_publishable_6dd2a6qUECd2bUJP8LJ74w_Adi-UJ_8";
 
-
-  // Connect to Supabase
 
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -283,18 +260,121 @@
 
 
   // --------------------------------
+  // CREATE OR RETRIEVE SCHOOL PROFILE
+  // --------------------------------
+
+  async function openDashboard(user) {
+
+    const status = document.getElementById("loginStatus");
+
+    const dashboardStatus = document.getElementById("dashboardStatus");
+
+    dashboardStatus.textContent = "Loading school profile...";
+
+    const schoolName =
+      user.user_metadata?.school_name || "Your School";
+
+
+    // Find the existing school profile
+
+    const { data: profile, error: fetchError } =
+      await supabaseClient
+        .from("Schools")
+        .select("id, school_name")
+        .eq("user_id", user.id)
+        .limit(1)
+        .maybeSingle();
+
+
+    if (fetchError) {
+
+      dashboardStatus.textContent =
+        "Could not load school profile: " + fetchError.message;
+
+      hideAll();
+
+      document.getElementById("dashboard").classList.remove("hidden");
+
+      return;
+
+    }
+
+
+    let finalSchoolName = schoolName;
+
+
+    // Create a profile if one does not exist
+
+    if (!profile) {
+
+      const { data: newProfile, error: insertError } =
+        await supabaseClient
+          .from("Schools")
+          .insert({
+
+            user_id: user.id,
+
+            school_name: schoolName
+
+          })
+          .select("id, school_name")
+          .single();
+
+
+      if (insertError) {
+
+        dashboardStatus.textContent =
+          "Could not create school profile: " + insertError.message;
+
+        hideAll();
+
+        document.getElementById("dashboard").classList.remove("hidden");
+
+        return;
+
+      }
+
+      finalSchoolName = newProfile.school_name;
+
+    } else {
+
+      finalSchoolName = profile.school_name || schoolName;
+
+    }
+
+
+    // Display the school dashboard
+
+    hideAll();
+
+    document.getElementById("welcomeMessage").textContent =
+      "Welcome to " + finalSchoolName + "!";
+
+    dashboardStatus.textContent =
+      "Your school profile is connected successfully.";
+
+    document.getElementById("dashboard").classList.remove("hidden");
+
+  }
+
+
+  // --------------------------------
   // ACCOUNT REGISTRATION
   // --------------------------------
 
   async function signupMessage() {
 
-    const school = document.getElementById("schoolName").value.trim();
+    const school =
+      document.getElementById("schoolName").value.trim();
 
-    const email = document.getElementById("signupEmail").value.trim();
+    const email =
+      document.getElementById("signupEmail").value.trim();
 
-    const password = document.getElementById("signupPassword").value;
+    const password =
+      document.getElementById("signupPassword").value;
 
-    const status = document.getElementById("signupStatus");
+    const status =
+      document.getElementById("signupStatus");
 
     status.textContent = "";
 
@@ -308,7 +388,8 @@
 
     if (password.length < 6) {
 
-      status.textContent = "Password must contain at least 6 characters.";
+      status.textContent =
+        "Password must contain at least 6 characters.";
 
       return;
 
@@ -316,23 +397,25 @@
 
     status.textContent = "Creating your account...";
 
-    const { data, error } = await supabaseClient.auth.signUp({
 
-      email: email,
+    const { data, error } =
+      await supabaseClient.auth.signUp({
 
-      password: password,
+        email: email,
 
-      options: {
+        password: password,
 
-        data: {
+        options: {
 
-          school_name: school
+          data: {
+
+            school_name: school
+
+          }
 
         }
 
-      }
-
-    });
+      });
 
 
     if (error) {
@@ -344,18 +427,14 @@
     }
 
 
-    if (data.session) {
+    if (data.session && data.user) {
 
-      status.textContent = "Account created successfully!";
-
-      hideAll();
-
-      showDashboard(data.user);
+      await openDashboard(data.user);
 
     } else {
 
       status.textContent =
-        "Account created. Please check your email and confirm your registration before logging in.";
+        "Account created. Please confirm your email before logging in.";
 
     }
 
@@ -368,17 +447,21 @@
 
   async function loginMessage() {
 
-    const email = document.getElementById("loginEmail").value.trim();
+    const email =
+      document.getElementById("loginEmail").value.trim();
 
-    const password = document.getElementById("loginPassword").value;
+    const password =
+      document.getElementById("loginPassword").value;
 
-    const status = document.getElementById("loginStatus");
+    const status =
+      document.getElementById("loginStatus");
 
     status.textContent = "";
 
     if (!email || !password) {
 
-      status.textContent = "Please enter your email and password.";
+      status.textContent =
+        "Please enter your email and password.";
 
       return;
 
@@ -387,13 +470,14 @@
     status.textContent = "Logging in...";
 
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
 
-      email: email,
+        email: email,
 
-      password: password
+        password: password
 
-    });
+      });
 
 
     if (error) {
@@ -405,28 +489,7 @@
     }
 
 
-    hideAll();
-
-    showDashboard(data.user);
-
-  }
-
-
-  // --------------------------------
-  // DISPLAY SCHOOL NAME
-  // --------------------------------
-
-  function showDashboard(user) {
-
-    hideAll();
-
-    const schoolName =
-      user?.user_metadata?.school_name || "Your School";
-
-    document.getElementById("welcomeMessage").textContent =
-      "Welcome to " + schoolName + "!";
-
-    document.getElementById("dashboard").classList.remove("hidden");
+    await openDashboard(data.user);
 
   }
 
@@ -437,11 +500,15 @@
 
   async function logoutUser() {
 
-    const status = document.getElementById("dashboardStatus");
+    const status =
+      document.getElementById("dashboardStatus");
 
     status.textContent = "Logging out...";
 
-    const { error } = await supabaseClient.auth.signOut();
+
+    const { error } =
+      await supabaseClient.auth.signOut();
+
 
     if (error) {
 
@@ -451,11 +518,12 @@
 
     }
 
-    status.textContent = "";
 
     document.getElementById("loginEmail").value = "";
 
     document.getElementById("loginPassword").value = "";
+
+    status.textContent = "";
 
     showLogin();
 
